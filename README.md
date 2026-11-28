@@ -1,5 +1,5 @@
 ## me
-github page for using CNAME record
+github page for using CNAME record. The page is a contact page with the address me at wlanboy dot com, styled with Bulma.
 
 ## link
 - https://wlanboy.github.io/me/
