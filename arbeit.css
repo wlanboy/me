@@ -1,0 +1,160 @@
+:root {
+  --himmel: #070b16;
+  --text: #dfe6f5;
+  --leise: #8491ad;
+  --python: #5aa9ff;
+  --java: #ff8f52;
+  --go: #35d6c9;
+  --shell: #9be15d;
+  --jinja: #ec74dc;
+  --web: #ffd24a;
+  --andere: #b9b4ff;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--himmel);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.section {
+  width: 100%;
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  /* Nebel hinter der Karte */
+  background:
+    radial-gradient(60rem 34rem at 50% 45%, rgba(64, 96, 190, .22), transparent 70%),
+    radial-gradient(30rem 22rem at 12% 20%, rgba(53, 214, 201, .10), transparent 70%),
+    radial-gradient(34rem 24rem at 88% 82%, rgba(236, 116, 220, .09), transparent 70%);
+}
+
+#karte {
+  width: 100%;
+  max-width: 1600px;
+  height: auto;
+  display: block;
+}
+
+/* Hintergrundsterne */
+.staub circle { fill: #fff; opacity: .35; }
+.staub circle:nth-child(3n) { animation: funkeln 5s ease-in-out infinite; }
+.staub circle:nth-child(3n+1) { animation: funkeln 7s ease-in-out 1.5s infinite; }
+
+/* Linien */
+.arm { stroke: rgba(160, 185, 255, .22); stroke-width: 1.2; stroke-dasharray: 2 7; }
+.faden { stroke: currentColor; stroke-width: .8; opacity: .28; }
+.ring { fill: none; stroke: rgba(160, 185, 255, .10); stroke-width: 1; }
+
+/* Mitte */
+.mitte-kreis { fill: #0d1428; stroke: rgba(160, 185, 255, .55); stroke-width: 1.5; }
+.mitte-halo { fill: rgba(110, 150, 255, .12); animation: atmen 6s ease-in-out infinite; transform-origin: 800px 480px; }
+.mitte-name { fill: #fff; font-size: 30px; font-weight: 700; text-anchor: middle; letter-spacing: .04em; }
+.mitte-info { fill: var(--leise); font-size: 14px; text-anchor: middle; }
+
+/* Themen */
+.thema-name { fill: var(--text); font-size: 17px; font-weight: 600; text-anchor: middle; }
+.thema-zahl { fill: var(--leise); font-size: 12.5px; text-anchor: middle; }
+
+/* Repos */
+.repo { color: var(--andere); cursor: pointer; outline: none; }
+.repo.python { color: var(--python); }
+.repo.java { color: var(--java); }
+.repo.go { color: var(--go); }
+.repo.shell { color: var(--shell); }
+.repo.jinja { color: var(--jinja); }
+.repo.web { color: var(--web); }
+
+.repo .halo { fill: currentColor; opacity: .16; transition: opacity .2s, r .2s; }
+.repo .kern { fill: currentColor; stroke: #fff; stroke-opacity: .55; stroke-width: .8; }
+.repo .stern { fill: none; stroke: #fff; stroke-width: 1.2; opacity: .8; }
+.repo:hover .halo, .repo:focus-visible .halo { opacity: .45; }
+.repo:hover .kern, .repo:focus-visible .kern { stroke-opacity: 1; stroke-width: 2; }
+
+#karte.gefiltert .repo:not(.aktiv),
+#karte.gefiltert .faden:not(.aktiv) { opacity: .08; }
+
+/* Tooltip */
+#tipp {
+  position: fixed;
+  z-index: 2;
+  max-width: 20rem;
+  padding: .55rem .75rem;
+  border: 1px solid rgba(160, 185, 255, .35);
+  border-radius: .5rem;
+  background: rgba(10, 16, 34, .94);
+  font-size: .85rem;
+  line-height: 1.35;
+  pointer-events: none;
+  box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .5);
+}
+#tipp strong { display: block; color: #fff; font-size: .95rem; }
+#tipp small { display: block; margin-top: .25rem; color: var(--leise); }
+
+/* Legende */
+#legende {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4rem .6rem;
+  margin: .75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+#legende button {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .3rem .7rem;
+  border: 1px solid rgba(160, 185, 255, .25);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+}
+#legende button:hover,
+#legende button[aria-pressed="true"] { border-color: currentColor; background: rgba(160, 185, 255, .12); }
+#legende i {
+  width: .7rem;
+  height: .7rem;
+  border-radius: 50%;
+  background: var(--farbe);
+  box-shadow: 0 0 .5rem var(--farbe);
+}
+#legende span { color: var(--leise); }
+
+@keyframes funkeln { 50% { opacity: .08; } }
+@keyframes atmen { 50% { transform: scale(1.12); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .staub circle, .mitte-halo { animation: none !important; }
+}
+
+.container {
+  width: 100%;
+  max-width: 1600px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Motto */
+#motto { max-width: 46rem; margin: .5rem 0 0; text-align: center; }
+#motto h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  letter-spacing: .02em;
+  color: #fff;
+  text-shadow: 0 0 1.5rem rgba(110, 150, 255, .55);
+}
+#motto p { margin: .5rem 0 0; color: var(--leise); font-size: clamp(.9rem, 1.6vw, 1.1rem); line-height: 1.5; }

@@ -4,18 +4,26 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>me@wlanboy.com</title>
-    <link rel="stylesheet" href="./bulma.min.css">
+    <link rel="stylesheet" href="./arbeit.css">
   </head>
   <body>
   <section class="section">
     <div class="container">
-      <h1 class="title">
-        me at wlanboy dot com
-      </h1>
-      <p class="subtitle">
-        please contact me @ wlanboy dot com
-      </p>
+      <header id="motto">
+        <h1>DevSecOps.</h1>
+        <p>
+          Using Python, Go, Spring Boot, Ansible, libvirt, Podman, kind, k3s, k8s, Istio, Helm, ArgoCD, Tekton
+          and Prometheus to run stuff on x86-64, arm64 and armhf.
+        </p>
+      </header>
+      <svg id="karte" viewBox="0 0 1600 960" role="img" aria-labelledby="karte-titel">
+        <title id="karte-titel">Sternkarte der öffentlichen GitHub-Repositories von wlanboy</title>
+      </svg>
+      <div id="tipp" hidden></div>
+      <ul id="legende" aria-label="Sprachen"></ul>
     </div>
   </section>
+  <script src="./repos.js"></script>
+  <script src="./arbeit.js"></script>
   </body>
 </html>
