@@ -1,7 +1,8 @@
-// Zeichnet die Repositories aus repos.js als Sternkarte in das SVG #karte.
-(() => {
+// Zeichnet die Repositories aus repos.json als Sternkarte in das SVG #karte.
+(async () => {
+  const REPOS = await (await fetch('./repos.json')).json();
   const NS = 'http://www.w3.org/2000/svg';
-  const B = 1600, H = 960, MX = B / 2, MY = H / 2;
+  const B = 1400, H = 880, MX = B / 2, MY = H / 2;
 
   // Themen im Uhrzeigersinn, beginnend oben. Was hier fehlt, landet bei "Werkzeuge".
   const THEMEN = [
@@ -79,8 +80,8 @@
 
   gruppen.forEach((gruppe, gi) => {
     const winkel = -Math.PI / 2 + (gi / gruppen.length) * 2 * Math.PI;
-    const gx = MX + Math.cos(winkel) * 570;
-    const gy = MY + Math.sin(winkel) * 310;
+    const gx = MX + Math.cos(winkel) * 470;
+    const gy = MY + Math.sin(winkel) * 265;
     const abstand = 25;
     const aussen = abstand * Math.sqrt(gruppe.repos.length) + 18;
 
