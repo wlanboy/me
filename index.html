@@ -1,28 +1,55 @@
 <!DOCTYPE html>
-<html>
+<html lang="de">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>me@wlanboy.com</title>
+    <meta name="description" content="DevSecOps-Projekte von wlanboy: alle öffentlichen GitHub-Repositories als Sternkarte und durchsuchbare Liste.">
+    <meta name="theme-color" content="#070b16">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="me@wlanboy.com – DevSecOps">
+    <meta property="og:description" content="Alle öffentlichen GitHub-Repositories von wlanboy als Sternkarte: Kubernetes, Container, Monitoring, Spring, Automation und mehr.">
+    <meta property="og:url" content="https://wlanboy.github.io/me/">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070b16'/%3E%3Cpath d='M16 4l2.6 9.4L28 16l-9.4 2.6L16 28l-2.6-9.4L4 16l9.4-2.6z' fill='%235aa9ff'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="./arbeit.css">
   </head>
   <body>
   <section class="section">
     <div class="container">
-      <header id="motto">
+      <header id="motto" lang="en">
         <h1>DevSecOps.</h1>
         <p>
           Using Python, Go, Spring Boot, Ansible, libvirt, Podman, kind, k3s, k8s, Istio, Helm, ArgoCD, Tekton
           and Prometheus to run stuff on x86-64, arm64 and armhf.
         </p>
       </header>
-      <svg id="karte" viewBox="0 0 1400 880" role="img" aria-labelledby="karte-titel">
-        <title id="karte-titel">Sternkarte der öffentlichen GitHub-Repositories von wlanboy</title>
-      </svg>
+      <div class="karte-rahmen">
+        <svg id="karte" viewBox="0 0 1400 880" role="img" aria-labelledby="karte-titel">
+          <title id="karte-titel">Sternkarte der öffentlichen GitHub-Repositories von wlanboy</title>
+        </svg>
+      </div>
       <div id="tipp" hidden></div>
-      <ul id="legende" aria-label="Sprachen"></ul>
+      <ul id="legende" aria-label="Filter"></ul>
     </div>
   </section>
+
+  <section class="liste" aria-labelledby="liste-titel">
+    <h2 id="liste-titel">Alle Repositories</h2>
+    <label for="suche">Suche nach Name, Beschreibung oder Sprache</label>
+    <input id="suche" type="search" autocomplete="off" placeholder="z. B. istio, kafka, prometheus">
+    <noscript>
+      <p>Karte und Liste brauchen JavaScript. Alle Repositories stehen auch direkt auf
+        <a href="https://github.com/wlanboy?tab=repositories">GitHub</a>.</p>
+    </noscript>
+    <div id="repo-liste"></div>
+    <p id="leer" hidden>Keine Treffer.</p>
+  </section>
+
+  <footer class="fuss">
+    <a href="https://github.com/wlanboy">GitHub-Profil</a>
+    <a href="https://wlanboy.github.io/">wlanboy.github.io</a>
+    <a href="https://github.com/wlanboy/me">Quellcode dieser Seite</a>
+  </footer>
   <script src="./arbeit.js"></script>
   </body>
 </html>

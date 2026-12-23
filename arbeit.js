@@ -1,4 +1,4 @@
-// Zeichnet die Repositories aus repos.json als Sternkarte in das SVG #karte.
+// Zeichnet die Repositories aus repos.json als Sternkarte in das SVG #karte und als Liste in #repo-liste.
 (async () => {
   const REPOS = await (await fetch('./repos.json')).json();
   const NS = 'http://www.w3.org/2000/svg';
@@ -40,10 +40,31 @@
   ];
   const klasseVon = (sprache) => (SPRACHEN.find(([, , l]) => l.includes(sprache)) || SPRACHEN.at(-1))[0];
 
+  // Frisch ist, wer in den letzten AKTIV_MONATE Monaten einen Push hatte (p = "JJJJ-MM").
+  const AKTIV_MONATE = 3;
+  const start = new Date();
+  start.setDate(1);
+  start.setMonth(start.getMonth() - AKTIV_MONATE + 1);
+  const GRENZE = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}`;
+  const istFrisch = (r) => Boolean(r.p) && r.p >= GRENZE;
+  const monat = (p) => `${p.slice(5, 7)}/${p.slice(0, 4)}`;
+  const infoZeile = (r) => [
+    r.l || 'ohne Sprache',
+    `seit ${r.y}`,
+    r.p ? `zuletzt aktiv ${monat(r.p)}` : '',
+    r.st ? `${r.st} ★` : '',
+  ].filter(Boolean).join(' · ');
+
   const el = (name, attrs = {}, eltern) => {
     const e = document.createElementNS(NS, name);
     for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
     if (eltern) eltern.appendChild(e);
+    return e;
+  };
+  const html = (name, attrs = {}, ...kinder) => {
+    const e = document.createElement(name);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    e.append(...kinder);
     return e;
   };
 
@@ -57,14 +78,6 @@
   const svg = document.getElementById('karte');
   const tipp = document.getElementById('tipp');
 
-  const staub = el('g', { class: 'staub' }, svg);
-  for (let i = 0; i < 260; i++) {
-    el('circle', { cx: (zufall() * B).toFixed(1), cy: (zufall() * H).toFixed(1), r: (0.4 + zufall() * 1.1).toFixed(2) }, staub);
-  }
-
-  const linien = el('g', {}, svg);
-  const sterne = el('g', {}, svg);
-
   // Repos den Themen zuordnen
   const nachName = new Map(REPOS.map((r) => [r.n, r]));
   const vergeben = new Set();
@@ -74,6 +87,44 @@
     return { titel, repos };
   });
   gruppen.find((g) => g.titel === 'Werkzeuge').repos.push(...REPOS.filter((r) => !vergeben.has(r.n)));
+
+  // Filter aus der Legende: Sprache und/oder "zuletzt aktiv"
+  const filter = { sprache: null, frisch: false };
+  const passt = (r) => (!filter.sprache || klasseVon(r.l) === filter.sprache) && (!filter.frisch || istFrisch(r));
+  const kartenKnoten = []; // [repo, [SVG-Elemente]]
+
+  // Tooltip. Auf Touch-Geräten zeigt der erste Tipp den Tooltip, der zweite öffnet das Repo.
+  let zeiger = 'mouse';
+  let offen = null;
+  const verstecken = () => {
+    tipp.hidden = true;
+    offen = null;
+  };
+  document.addEventListener('pointerdown', (ev) => {
+    zeiger = ev.pointerType;
+    if (!ev.target.closest('#karte a')) verstecken();
+  });
+  document.addEventListener('keydown', () => { zeiger = 'keyboard'; });
+
+  const zeigen = (repo, a, ev) => {
+    tipp.replaceChildren(html('strong', {}, repo.n), repo.d, html('small', {}, infoZeile(repo)));
+    if (zeiger === 'touch') tipp.append(html('small', { class: 'hinweis' }, 'Nochmal tippen öffnet GitHub'));
+    tipp.hidden = false;
+    const box = ev?.type === 'mousemove' ? { right: ev.clientX, bottom: ev.clientY } : a.getBoundingClientRect();
+    const tx = Math.min(box.right + 14, window.innerWidth - tipp.offsetWidth - 8);
+    const ty = Math.min(box.bottom + 14, window.innerHeight - tipp.offsetHeight - 8);
+    tipp.style.left = `${Math.max(8, tx)}px`;
+    tipp.style.top = `${Math.max(8, ty)}px`;
+  };
+
+  // Karte
+  const staub = el('g', { class: 'staub' }, svg);
+  for (let i = 0; i < 260; i++) {
+    el('circle', { cx: (zufall() * B).toFixed(1), cy: (zufall() * H).toFixed(1), r: (0.4 + zufall() * 1.1).toFixed(2) }, staub);
+  }
+
+  const linien = el('g', {}, svg);
+  const sterne = el('g', {}, svg);
 
   const GOLDEN = Math.PI * (3 - Math.sqrt(5));
   const radiusVon = (r) => 4.5 + Math.min(9, Math.log2(1 + r.s) * 0.75);
@@ -96,13 +147,12 @@
       const x = gx + Math.cos(w) * rr;
       const y = gy + Math.sin(w) * rr;
       const r = radiusVon(repo);
-      const klasse = klasseVon(repo.l);
+      const klasse = `${klasseVon(repo.l)} ${istFrisch(repo) ? 'frisch' : 'alt'}`;
 
-      el('line', { class: `faden repo ${klasse}`, 'data-sprache': klasse, x1: gx, y1: gy, x2: x, y2: y }, linien);
+      const faden = el('line', { class: `faden repo ${klasse}`, x1: gx, y1: gy, x2: x, y2: y }, linien);
 
       const a = el('a', {
         class: `repo ${klasse}`,
-        'data-sprache': klasse,
         href: `https://github.com/wlanboy/${repo.n}`,
         target: '_blank',
         rel: 'noopener',
@@ -111,26 +161,18 @@
       el('circle', { class: 'halo', cx: x, cy: y, r: r * 2.4 }, a);
       el('circle', { class: 'kern', cx: x, cy: y, r }, a);
       if (repo.st > 0) el('circle', { class: 'stern', cx: x, cy: y, r: r + 4 }, a);
+      kartenKnoten.push([repo, [faden, a]]);
 
-      const zeigen = (ev) => {
-        tipp.replaceChildren();
-        const kopf = document.createElement('strong');
-        kopf.textContent = repo.n;
-        const fuss = document.createElement('small');
-        fuss.textContent = [repo.l || 'ohne Sprache', `seit ${repo.y}`, repo.st ? `${repo.st} ★` : '']
-          .filter(Boolean).join(' · ');
-        tipp.append(kopf, repo.d, fuss);
-        tipp.hidden = false;
-        const box = ev.type === 'focus' ? a.getBoundingClientRect() : { right: ev.clientX, bottom: ev.clientY };
-        const tx = Math.min(box.right + 14, window.innerWidth - tipp.offsetWidth - 8);
-        const ty = Math.min(box.bottom + 14, window.innerHeight - tipp.offsetHeight - 8);
-        tipp.style.left = `${Math.max(8, tx)}px`;
-        tipp.style.top = `${Math.max(8, ty)}px`;
-      };
-      a.addEventListener('mousemove', zeigen);
-      a.addEventListener('focus', zeigen);
-      a.addEventListener('mouseleave', () => { tipp.hidden = true; });
-      a.addEventListener('blur', () => { tipp.hidden = true; });
+      a.addEventListener('mousemove', (ev) => { if (zeiger === 'mouse') zeigen(repo, a, ev); });
+      a.addEventListener('focus', () => zeigen(repo, a));
+      a.addEventListener('mouseleave', () => { if (zeiger === 'mouse') verstecken(); });
+      a.addEventListener('blur', () => { if (zeiger !== 'touch') verstecken(); });
+      a.addEventListener('click', (ev) => {
+        if (zeiger !== 'touch' || offen === a) return;
+        ev.preventDefault();
+        zeigen(repo, a);
+        offen = a;
+      });
     });
 
     // Beschriftung außerhalb des Rings, oben oder unten je nach Lage
@@ -150,28 +192,83 @@
   el('text', { class: 'mitte-info', x: MX, y: MY + 41 }, sterne).textContent =
     `${Math.min(...jahre)}–${Math.max(...jahre)}`;
 
-  // Legende, ein Klick hebt eine Sprache hervor
+  // Auf schmalen Displays scrollt die Karte waagerecht; mit der Mitte beginnen.
+  const rahmen = svg.parentElement;
+  rahmen.scrollLeft = (rahmen.scrollWidth - rahmen.clientWidth) / 2;
+
+  // Liste
+  const suche = document.getElementById('suche');
+  const leer = document.getElementById('leer');
+  const listenGruppen = gruppen.map((gruppe) => {
+    const eintraege = [...gruppe.repos]
+      .sort((a, b) => a.n.toLowerCase().localeCompare(b.n.toLowerCase()))
+      .map((repo) => {
+        const li = html('li', { class: istFrisch(repo) ? 'frisch' : 'alt' },
+          html('a', { href: `https://github.com/wlanboy/${repo.n}` }, repo.n),
+          html('p', {}, repo.d || 'ohne Beschreibung'),
+          html('small', {}, infoZeile(repo)));
+        li.style.setProperty('--farbe', `var(--${klasseVon(repo.l)})`);
+        return { repo, li, text: `${repo.n} ${repo.d} ${repo.l}`.toLowerCase() };
+      });
+    const abschnitt = html('section', { class: 'thema' },
+      html('h3', {}, gruppe.titel, ' ', html('span', {}, String(gruppe.repos.length))),
+      html('ul', {}, ...eintraege.map((e) => e.li)));
+    document.getElementById('repo-liste').appendChild(abschnitt);
+    return { abschnitt, eintraege };
+  });
+
+  const listeFiltern = () => {
+    const q = suche.value.trim().toLowerCase();
+    let sichtbar = 0;
+    for (const { abschnitt, eintraege } of listenGruppen) {
+      let inGruppe = 0;
+      for (const { repo, li, text } of eintraege) {
+        const zeigen = passt(repo) && text.includes(q);
+        li.hidden = !zeigen;
+        if (zeigen) inGruppe++;
+      }
+      abschnitt.hidden = inGruppe === 0;
+      sichtbar += inGruppe;
+    }
+    leer.hidden = sichtbar > 0;
+  };
+  suche.addEventListener('input', listeFiltern);
+
+  const anwenden = () => {
+    svg.classList.toggle('gefiltert', filter.sprache !== null || filter.frisch);
+    for (const [repo, knoten] of kartenKnoten) {
+      const treffer = passt(repo);
+      knoten.forEach((k) => k.classList.toggle('treffer', treffer));
+    }
+    listeFiltern();
+  };
+
+  // Legende: ein Klick auf eine Sprache hebt sie hervor, "Zuletzt aktiv" lässt sich dazuschalten (kombinierbar).
   const legende = document.getElementById('legende');
-  let aktiv = null;
+  const knopf = (name, anzahl, farbe, onClick) => {
+    const b = html('button', { type: 'button', 'aria-pressed': 'false' },
+      html('i'), name, html('span', {}, String(anzahl)));
+    b.style.setProperty('--farbe', farbe);
+    b.addEventListener('click', () => onClick(b));
+    legende.appendChild(html('li', {}, b));
+    return b;
+  };
+  const sprachKnoepfe = [];
   for (const [klasse, name] of SPRACHEN) {
     const anzahl = REPOS.filter((r) => klasseVon(r.l) === klasse).length;
     if (!anzahl) continue;
-    const li = document.createElement('li');
-    const knopf = document.createElement('button');
-    knopf.type = 'button';
-    knopf.setAttribute('aria-pressed', 'false');
-    knopf.style.setProperty('--farbe', `var(--${klasse})`);
-    const punkt = document.createElement('i');
-    const zahl = document.createElement('span');
-    zahl.textContent = anzahl;
-    knopf.append(punkt, name, zahl);
-    knopf.addEventListener('click', () => {
-      aktiv = aktiv === klasse ? null : klasse;
-      svg.classList.toggle('gefiltert', aktiv !== null);
-      svg.querySelectorAll('[data-sprache]').forEach((n) => n.classList.toggle('aktiv', n.dataset.sprache === aktiv));
-      legende.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === knopf && aktiv !== null)));
+    sprachKnoepfe.push(knopf(name, anzahl, `var(--${klasse})`, (b) => {
+      filter.sprache = filter.sprache === klasse ? null : klasse;
+      sprachKnoepfe.forEach((k) => k.setAttribute('aria-pressed', String(k === b && filter.sprache !== null)));
+      anwenden();
+    }));
+  }
+  const frischAnzahl = REPOS.filter(istFrisch).length;
+  if (frischAnzahl) {
+    knopf(`Zuletzt aktiv (${AKTIV_MONATE} Monate)`, frischAnzahl, '#fff', (b) => {
+      filter.frisch = !filter.frisch;
+      b.setAttribute('aria-pressed', String(filter.frisch));
+      anwenden();
     });
-    li.appendChild(knopf);
-    legende.appendChild(li);
   }
 })();

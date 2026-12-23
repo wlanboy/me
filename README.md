@@ -14,18 +14,26 @@ ein Stern:
 
 - Die Größe richtet sich nach der Größe des Repos, die Farbe nach der Hauptsprache.
 - Ein Ring um den Stern heißt, dass das Repo GitHub-Sterne hat.
-- Beim Überfahren oder Fokussieren erscheinen Beschreibung, Sprache, Jahr und Sterne. Ein Klick öffnet das
-  Repo auf GitHub.
-- Ein Klick auf eine Sprache in der Legende hebt deren Repos hervor.
+- Repos mit einem Push in den letzten drei Monaten glimmen, ältere sind blasser. Das Zeitfenster steht in
+  `AKTIV_MONATE` in `arbeit.js`.
+- Beim Überfahren oder Fokussieren erscheinen Beschreibung, Sprache, Jahr, letzter Push und Sterne. Ein Klick
+  öffnet das Repo auf GitHub. Auf Touch-Geräten zeigt der erste Tipp den Tooltip, erst der zweite öffnet das
+  Repo.
+- In der Legende hebt ein Klick auf eine Sprache deren Repos hervor. „Zuletzt aktiv“ lässt sich dazuschalten.
+- Auf schmalen Displays behält die Karte eine feste Breite und lässt sich waagerecht scrollen.
+
+Unter der Karte stehen alle Repos als Liste, nach Themen gruppiert. Ein Suchfeld filtert nach Name,
+Beschreibung und Sprache, die Filter der Legende gelten auch für die Liste.
 
 Die Zuordnung zu den Themen steht in `THEMEN` in `arbeit.js`. Neue Repos ohne Eintrag landen bei
 „Werkzeuge“.
 
 ## Dateien
-- `index.html`: Seite mit Motto und SVG für die Karte
-- `arbeit.js`: zeichnet die Karte aus `repos.json`
+- `index.html`: Seite mit Motto, SVG für die Karte, Liste und Fußzeile mit Links
+- `arbeit.js`: zeichnet Karte, Legende und Liste aus `repos.json`
 - `arbeit.css`: Gestaltung
 
 ## Daten
-`repos.json` enthält die öffentlichen Repositories ohne Forks und speist die Sternkarte. `update.py` holt sie
+`repos.json` enthält die öffentlichen Repositories ohne Forks mit dem Monat des letzten Push (`p`) und speist Karte und
+Liste. `update.py` holt sie
 aus der GitHub-API (`uv run update.py`). Der Workflow `update-repos.yml` läuft täglich und committet Änderungen.

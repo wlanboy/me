@@ -45,6 +45,8 @@ def to_entry(repo: dict) -> dict:
         "d": repo["description"] or "",
         "l": repo["language"] or "",
         "n": repo["name"],
+        # Monat des letzten Push (JJJJ-MM); Monatsgenauigkeit hält die täglichen Commits klein.
+        "p": (repo["pushed_at"] or "")[:7],
         "s": repo["size"],
         "st": repo["stargazers_count"],
         "y": int(repo["created_at"][:4]),

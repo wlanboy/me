@@ -37,6 +37,8 @@ html, body {
     radial-gradient(34rem 24rem at 88% 82%, rgba(236, 116, 220, .09), transparent 70%);
 }
 
+.karte-rahmen { width: 100%; max-width: 1600px; overflow-x: auto; }
+
 #karte {
   width: 100%;
   max-width: 1600px;
@@ -56,7 +58,7 @@ html, body {
 
 /* Mitte */
 .mitte-kreis { fill: #0d1428; stroke: rgba(160, 185, 255, .55); stroke-width: 1.5; }
-.mitte-halo { fill: rgba(110, 150, 255, .12); animation: atmen 6s ease-in-out infinite; transform-origin: 800px 480px; }
+.mitte-halo { fill: rgba(110, 150, 255, .12); animation: atmen 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .mitte-name { fill: #fff; font-size: 30px; font-weight: 700; text-anchor: middle; letter-spacing: .04em; }
 .mitte-info { fill: var(--leise); font-size: 14px; text-anchor: middle; }
 
@@ -79,8 +81,13 @@ html, body {
 .repo:hover .halo, .repo:focus-visible .halo { opacity: .45; }
 .repo:hover .kern, .repo:focus-visible .kern { stroke-opacity: 1; stroke-width: 2; }
 
-#karte.gefiltert .repo:not(.aktiv),
-#karte.gefiltert .faden:not(.aktiv) { opacity: .08; }
+/* Aktivität: frische Repos glimmen, ältere treten zurück */
+.repo.alt { opacity: .5; }
+.repo.frisch .halo { animation: glimmen 4s ease-in-out infinite; }
+.repo.frisch:hover .halo, .repo.frisch:focus-visible .halo { animation: none; }
+
+#karte.gefiltert .repo:not(.treffer),
+#karte.gefiltert .faden:not(.treffer) { opacity: .08; }
 
 /* Tooltip */
 #tipp {
@@ -98,6 +105,7 @@ html, body {
 }
 #tipp strong { display: block; color: #fff; font-size: .95rem; }
 #tipp small { display: block; margin-top: .25rem; color: var(--leise); }
+#tipp .hinweis { color: var(--python); }
 
 /* Legende */
 #legende {
@@ -135,9 +143,10 @@ html, body {
 
 @keyframes funkeln { 50% { opacity: .08; } }
 @keyframes atmen { 50% { transform: scale(1.12); } }
+@keyframes glimmen { 50% { opacity: .38; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .staub circle, .mitte-halo { animation: none !important; }
+  .staub circle, .mitte-halo, .repo.frisch .halo { animation: none !important; }
 }
 
 .container {
@@ -158,3 +167,61 @@ html, body {
   text-shadow: 0 0 1.5rem rgba(110, 150, 255, .55);
 }
 #motto p { margin: .5rem 0 0; color: var(--leise); font-size: clamp(.9rem, 1.6vw, 1.1rem); line-height: 1.5; }
+
+/* Auf schmalen Displays wäre die Karte zu klein zum Antippen: fest breit, waagerecht scrollbar */
+@media (max-width: 760px) {
+  #karte { width: 56rem; max-width: none; }
+}
+
+/* Liste */
+.liste { width: 100%; max-width: 76rem; margin: 0 auto; padding: 2.5rem 1rem 3rem; }
+.liste h2 { margin: 0 0 1rem; color: #fff; font-size: 1.6rem; }
+.liste label { display: block; margin-bottom: .4rem; color: var(--leise); font-size: .9rem; }
+.liste a { color: #fff; }
+#suche {
+  width: 100%;
+  max-width: 28rem;
+  padding: .55rem .8rem;
+  border: 1px solid rgba(160, 185, 255, .3);
+  border-radius: .5rem;
+  background: rgba(13, 20, 40, .85);
+  color: var(--text);
+  font: inherit;
+}
+#suche:focus { outline: 2px solid var(--python); outline-offset: 1px; }
+#repo-liste { margin-top: 1.75rem; columns: 22rem; column-gap: 2.5rem; }
+#leer { color: var(--leise); }
+.thema { margin: 0 0 1.75rem; break-inside: avoid; }
+.thema h3 { margin: 0 0 .4rem; color: var(--text); font-size: 1.05rem; }
+.thema h3 span { color: var(--leise); font-weight: 400; }
+.thema ul { margin: 0; padding: 0; list-style: none; }
+.thema li { position: relative; padding: .4rem 0 .4rem 1.1rem; border-top: 1px solid rgba(160, 185, 255, .08); }
+.thema li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .85rem;
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: var(--farbe);
+  box-shadow: 0 0 .4rem var(--farbe);
+}
+.thema li.alt::before { opacity: .5; box-shadow: none; }
+.thema a { font-weight: 600; text-decoration: none; }
+.thema a:hover, .thema a:focus-visible { text-decoration: underline; }
+.thema p { margin: .1rem 0 0; font-size: .9rem; line-height: 1.4; opacity: .85; }
+.thema small { color: var(--leise); font-size: .8rem; }
+
+/* Fußzeile */
+.fuss {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem 1.5rem;
+  padding: 1.5rem 1rem 2.5rem;
+  border-top: 1px solid rgba(160, 185, 255, .12);
+  font-size: .9rem;
+}
+.fuss a { color: var(--leise); }
+.fuss a:hover, .fuss a:focus-visible { color: var(--text); }
