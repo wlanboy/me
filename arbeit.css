@@ -24,7 +24,7 @@ html, body {
 .section {
   width: 100%;
   position: relative;
-  min-height: 100vh;
+  min-height: calc(100vh - 4rem);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -107,8 +107,8 @@ html, body {
 #tipp small { display: block; margin-top: .25rem; color: var(--leise); }
 #tipp .hinweis { color: var(--python); }
 
-/* Legende */
-#legende {
+/* Legende und Dateiarten */
+#legende, #doku-typen {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -117,7 +117,7 @@ html, body {
   padding: 0;
   list-style: none;
 }
-#legende button {
+#legende button, #doku-typen button {
   display: flex;
   align-items: center;
   gap: .45rem;
@@ -130,16 +130,16 @@ html, body {
   font-size: .85rem;
   cursor: pointer;
 }
-#legende button:hover,
-#legende button[aria-pressed="true"] { border-color: currentColor; background: rgba(160, 185, 255, .12); }
-#legende i {
+#legende button:hover, #doku-typen button:hover,
+#legende button[aria-pressed="true"], #doku-typen button[aria-pressed="true"] { border-color: currentColor; background: rgba(160, 185, 255, .12); }
+#legende i, #doku-typen i {
   width: .7rem;
   height: .7rem;
   border-radius: 50%;
   background: var(--farbe);
   box-shadow: 0 0 .5rem var(--farbe);
 }
-#legende span { color: var(--leise); }
+#legende span, #doku-typen span { color: var(--leise); }
 
 @keyframes funkeln { 50% { opacity: .08; } }
 @keyframes atmen { 50% { transform: scale(1.12); } }
@@ -178,7 +178,7 @@ html, body {
 .liste h2 { margin: 0 0 1rem; color: #fff; font-size: 1.6rem; }
 .liste label { display: block; margin-bottom: .4rem; color: var(--leise); font-size: .9rem; }
 .liste a { color: #fff; }
-#suche {
+#suche, #doku-suche {
   width: 100%;
   max-width: 28rem;
   padding: .55rem .8rem;
@@ -188,9 +188,9 @@ html, body {
   color: var(--text);
   font: inherit;
 }
-#suche:focus { outline: 2px solid var(--python); outline-offset: 1px; }
-#repo-liste { margin-top: 1.75rem; columns: 22rem; column-gap: 2.5rem; }
-#leer { color: var(--leise); }
+#suche:focus, #doku-suche:focus { outline: 2px solid var(--python); outline-offset: 1px; }
+#repo-liste, #doku-liste { margin-top: 1.75rem; columns: 22rem; column-gap: 2.5rem; }
+#leer, #doku-leer { color: var(--leise); }
 .thema { margin: 0 0 1.75rem; break-inside: avoid; }
 .thema h3 { margin: 0 0 .4rem; color: var(--text); font-size: 1.05rem; }
 .thema h3 span { color: var(--leise); font-weight: 400; }
@@ -225,3 +225,80 @@ html, body {
 }
 .fuss a { color: var(--leise); }
 .fuss a:hover, .fuss a:focus-visible { color: var(--text); }
+
+/* Ansichtsschalter: Pille mit gleitender Markierung, bleibt beim Scrollen oben */
+.schalter {
+  position: sticky;
+  top: .75rem;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: max-content;
+  margin: .75rem auto 0;
+  padding: .25rem;
+  border: 1px solid rgba(160, 185, 255, .25);
+  border-radius: 99px;
+  background: rgba(10, 16, 34, .72);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .35);
+}
+.schalter::before {
+  content: "";
+  position: absolute;
+  inset: .25rem auto .25rem .25rem;
+  width: calc(50% - .25rem);
+  border-radius: 99px;
+  background: linear-gradient(135deg, rgba(90, 169, 255, .35), rgba(236, 116, 220, .25));
+  box-shadow: 0 0 1rem rgba(110, 150, 255, .35), inset 0 0 0 1px rgba(160, 185, 255, .45);
+  transition: transform .35s cubic-bezier(.65, 0, .35, 1);
+}
+body[data-ansicht="dokumente"] .schalter::before { transform: translateX(100%); }
+.schalter a {
+  position: relative;
+  padding: .45rem 1.4rem;
+  border-radius: 99px;
+  color: var(--leise);
+  font-size: .95rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: color .25s;
+}
+.schalter a:hover, .schalter a[aria-current="page"] { color: #fff; }
+.schalter a:focus-visible { outline: 2px solid var(--python); outline-offset: 2px; }
+
+.ansicht { display: block; animation: einblenden .4s ease-out; }
+.ansicht[hidden] { display: none; }
+@keyframes einblenden { from { opacity: 0; transform: translateY(.5rem); } }
+
+/* Dokumente */
+.dokumente { min-height: calc(100vh - 4rem); padding-top: 2rem; }
+.doku-info { margin: -.5rem 0 1.25rem; color: var(--leise); }
+#doku-typen { justify-content: flex-start; margin-top: 1rem; }
+.typ-readme { --farbe: var(--python); }
+.typ-module { --farbe: var(--go); }
+.typ-docs { --farbe: var(--web); }
+.typ-guide { --farbe: var(--shell); }
+.typ-api { --farbe: var(--jinja); }
+.typ-text { --farbe: var(--andere); }
+.doku-repo h3 a { color: #fff; }
+.doku-beschreibung { margin: 0 0 .4rem; color: var(--leise); font-size: .85rem; }
+.doku-repo p { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.doku-repo small { display: block; overflow-wrap: anywhere; }
+.doku-repo small b { margin-right: .3rem; color: var(--farbe); font-weight: 600; }
+.doku-mehr {
+  margin-top: .3rem;
+  padding: .25rem 0;
+  border: 0;
+  background: none;
+  color: var(--python);
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+}
+.doku-mehr:hover, .doku-mehr:focus-visible { text-decoration: underline; }
+.doku-mehr[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ansicht, .schalter::before { animation: none; transition: none; }
+}

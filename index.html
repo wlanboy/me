@@ -14,6 +14,12 @@
     <link rel="stylesheet" href="./arbeit.css">
   </head>
   <body>
+  <nav class="schalter" aria-label="Ansicht">
+    <a href="#projekte" data-ansicht="projekte" aria-current="page">Projekte</a>
+    <a href="#dokumente" data-ansicht="dokumente">Dokumente</a>
+  </nav>
+
+  <main id="ansicht-projekte" class="ansicht">
   <section class="section">
     <div class="container">
       <header id="motto" lang="en">
@@ -38,12 +44,25 @@
     <label for="suche">Suche nach Name, Beschreibung oder Sprache</label>
     <input id="suche" type="search" autocomplete="off" placeholder="z. B. istio, kafka, prometheus">
     <noscript>
-      <p>Karte und Liste brauchen JavaScript. Alle Repositories stehen auch direkt auf
+      <p>Karte, Liste und Dokumente brauchen JavaScript. Alle Repositories stehen auch direkt auf
         <a href="https://github.com/wlanboy?tab=repositories">GitHub</a>.</p>
     </noscript>
     <div id="repo-liste"></div>
     <p id="leer" hidden>Keine Treffer.</p>
   </section>
+  </main>
+
+  <main id="ansicht-dokumente" class="ansicht" hidden>
+  <section class="liste dokumente" aria-labelledby="doku-titel">
+    <h2 id="doku-titel">Alle Markdown-Dateien</h2>
+    <p id="doku-info" class="doku-info">Lade Dokumente …</p>
+    <label for="doku-suche">Suche nach Titel, Beschreibung, Repo oder Pfad</label>
+    <input id="doku-suche" type="search" autocomplete="off" placeholder="z. B. helm, architecture, kafka">
+    <ul id="doku-typen" aria-label="Dateiarten"></ul>
+    <div id="doku-liste"></div>
+    <p id="doku-leer" hidden>Keine Treffer.</p>
+  </section>
+  </main>
 
   <footer class="fuss">
     <a href="https://github.com/wlanboy">GitHub-Profil</a>
@@ -51,5 +70,6 @@
     <a href="https://github.com/wlanboy/me">Quellcode dieser Seite</a>
   </footer>
   <script src="./arbeit.js"></script>
+  <script src="./dokumente.js"></script>
   </body>
 </html>
